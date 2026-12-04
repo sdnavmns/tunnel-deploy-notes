@@ -79,6 +79,13 @@ if ! curl -fsS -m 10 https://app.example.com/ > /dev/null; then
 fi
 ```
 
+### 补充：巡检间隔与防抖
+
+- 巡检间隔 60 秒是经验值：太短会频繁打健康检查、太长则断连发现得慢；内网服务可放宽到 120 秒。
+- 重启后加冷却：一次重启后 5 分钟内不再重复重启，避免网络抖动时反复拉起进程、把日志刷爆。
+- 日志要轮转：`/var/log/tunnel-keepalive.log` 用 logrotate 按天切分，保留 7 天即可，否则长期运行会把磁盘写满。
+- 用 systemd timer 替代 cron 也可以，好处是 `systemctl list-timers` 能直接看到下次执行时间，排障更直观。
+
 ## DNS 要点
 
 - 隧道域名用 CNAME 指到 `<uuid>.cfargotunnel.com`，Cloudflare 会自动处理，DNS 记录本身不需要开代理（橙色云）也能走隧道；按需决定是否代理。
